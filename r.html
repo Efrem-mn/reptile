@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reptile Interactive Cursor</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #0b1221;
+        color: #d9e0e6;
+        font-family: "Poppins", sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+      h1 {
+        font-size: 2.5rem;
+        color: #e0e5ea;
+        margin-bottom: 30px;
+      }
+      h1 span {
+        color: #7af77a;
+      }
+      canvas {
+        border-radius: 10px;
+        background: #0e1729;
+        box-shadow: 0 0 20px rgba(0, 255, 128, 0.15);
+      }
+    </style>
+  </head>
+  <body>
+    <h1><span>Reptile</span> Interactive Cursor</h1>
+    <canvas id="canvas"></canvas>
+
+    <script>
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const segments = 120;
+      const tail = [];
+      const spacing = 6;
+
+      for (let i = 0; i < segments; i++) {
+        tail.push({ x: canvas.width / 2, y: canvas.height / 2 });
+      }
+
+      const mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw and update each segment
+        for (let i = 0; i < tail.length - 1; i++) {
+          const p = tail[i];
+          const n = tail[i + 1];
+
+          const dx = n.x - p.x;
+          const dy = n.y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx);
+
+          if (dist > spacing) {
+            n.x = p.x + Math.cos(angle) * spacing;
+            n.y = p.y + Math.sin(angle) * spacing;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(n.x, n.y);
+          ctx.strokeStyle = `hsl(${(i * 4) % 360}, 100%, 70%)`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Head follows mouse
+        const head = tail[0];
+        const dx = mouse.x - head.x;
+        const dy = mouse.y - head.y;
+        head.x += dx * 0.2;
+        head.y += dy * 0.2;
+
+        // Move tail segments
+        for (let i = tail.length - 1; i > 0; i--) {
+          tail[i].x = tail[i - 1].x;
+          tail[i].y = tail[i - 1].y;
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+
+      // Resize support
+      window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+    </script>
+  </body>
+</html>
